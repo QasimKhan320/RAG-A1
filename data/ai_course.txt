@@ -1,0 +1,21 @@
+Artificial Intelligence Course Notes
+
+Artificial Intelligence is a branch of computer science that focuses on creating systems capable of performing tasks that normally require human intelligence.
+
+Machine Learning is a subfield of Artificial Intelligence. It allows computers to learn patterns from data and make predictions or decisions without explicitly programming every possible situation.
+
+Machine Learning includes supervised learning, unsupervised learning, and reinforcement learning.
+
+Supervised learning uses labeled training data. Common algorithms include linear regression, logistic regression, decision trees, and K-nearest neighbors.
+
+Unsupervised learning works with unlabeled data. Its objective is to discover hidden patterns and structures. Clustering is a common unsupervised learning technique.
+
+Deep Learning is a subfield of Machine Learning that uses artificial neural networks with multiple layers. Neural networks consist of interconnected neurons that process numerical information.
+
+Convolutional Neural Networks are commonly used in computer vision applications. They can identify patterns, shapes, edges, and objects in images.
+
+Natural Language Processing focuses on enabling computers to understand and process human language. It is used in chatbots, language translation, text classification, and sentiment analysis.
+
+Artificial Intelligence applications include recommendation systems, autonomous vehicles, medical image analysis, fraud detection, speech recognition, and intelligent assistants.
+
+Students studying Artificial Intelligence should understand mathematics, statistics, programming, data preprocessing, model training, evaluation, and practical implementation.

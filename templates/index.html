@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>UOL RAG Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            padding: 14px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #loading {
+            display: none;
+            margin-top: 20px;
+            color: #64748b;
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result h3 {
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        #answer {
+            color: #334155;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        #sources {
+            margin-top: 15px;
+            padding-left: 20px;
+            color: #475569;
+        }
+
+        #error {
+            display: none;
+            margin-top: 20px;
+            color: #dc2626;
+        }
+
+        @media (max-width: 550px) {
+            .input-area {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>UOL RAG Assistant</h1>
+
+        <p class="description">
+            Ask questions about the information stored in our documents.
+        </p>
+
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="question"
+                placeholder="Enter your question..."
+            >
+
+            <button id="askButton" onclick="askQuestion()">
+                Ask
+            </button>
+
+        </div>
+
+        <p id="loading">Processing your question. Please wait...</p>
+
+        <p id="error"></p>
+
+        <div class="result" id="result">
+
+            <h3>Answer</h3>
+
+            <p id="answer"></p>
+
+            <h3 style="margin-top: 20px;">Sources</h3>
+
+            <ul id="sources"></ul>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        async function askQuestion() {
+
+            const questionInput = document.getElementById("question");
+            const askButton = document.getElementById("askButton");
+
+            const question = questionInput.value.trim();
+
+            const loading = document.getElementById("loading");
+            const result = document.getElementById("result");
+            const error = document.getElementById("error");
+
+            // Validate empty question
+            if (!question) {
+                error.textContent = "Please enter a question.";
+                error.style.display = "block";
+                result.style.display = "none";
+                return;
+            }
+
+            // Show loading and hide previous results
+            loading.style.display = "block";
+            error.style.display = "none";
+            result.style.display = "none";
+            askButton.disabled = true;
+
+            try {
+
+                // Send question to Flask backend
+                const response = await fetch("/ask", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        question: question
+                    })
+
+                });
+
+                const data = await response.json();
+
+                // Handle unsuccessful response
+                if (!response.ok) {
+                    throw new Error(data.error || "Request failed.");
+                }
+
+                // Display answer safely as text
+                document.getElementById("answer").textContent =
+                    data.answer;
+
+                // Display source filenames
+                const sourcesList = document.getElementById("sources");
+
+                sourcesList.replaceChildren();
+
+                data.sources.forEach(source => {
+
+                    const li = document.createElement("li");
+
+                    li.textContent = source;
+
+                    sourcesList.appendChild(li);
+
+                });
+
+                result.style.display = "block";
+
+            }
+
+            catch (err) {
+
+                error.textContent = err.message;
+                error.style.display = "block";
+
+            }
+
+            finally {
+
+                loading.style.display = "none";
+                askButton.disabled = false;
+
+            }
+
+        }
+
+
+        // Allow Enter key to submit question
+        document.getElementById("question").addEventListener(
+            "keydown",
+            function(event) {
+
+                if (event.key === "Enter") {
+                    askQuestion();
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
